@@ -1,0 +1,70 @@
+prompt: |
+  You are an expert Data Engineer. Your task is to build a custom JSON Schema Validator from scratch using ONLY the Python 3.11 standard library.
+  
+  ### CONTEXT
+  You are provided with a file at `/workdir/data/validation_request.json`. 
+  This file contains:
+  1. `schemas`: A dictionary of JSON Schema definitions (Draft 4 style).
+  2. `documents`: A list of objects to be validated. Each object has a `document_id`, a `schema_id`, and the `data` to validate.
+
+  ### YOUR GOAL
+  Write a Python script that processes every document against its specified schema and outputs a detailed report to `/workdir/validation_results.json`.
+
+  ### VALIDATION RULES TO IMPLEMENT
+  You must implement the following logic manually (Do NOT use `jsonschema` or `pydantic`):
+  1. **Types**: support string, number, integer, boolean, null, array, object.
+  2. **Strings**: Implement `minLength`, `maxLength`, `pattern` (regex), and `format` (email, date, uuid, uri).
+  3. **Numbers**: Implement `minimum`, `maximum`, `multipleOf`, and handle `exclusiveMinimum`/`exclusiveMaximum` as boolean modifiers.
+  4. **Arrays**: Implement `minItems`, `maxItems`, `uniqueItems`, and `items` (recursive validation).
+  5. **Objects**: Implement `required`, `properties`, and `additionalProperties: false`.
+  6. **Enums**: Implement the `enum` constraint.
+
+  ### OUTPUT FORMAT
+  Your output MUST be a JSON file at `/workdir/validation_results.json` with this exact structure:
+  {
+    "validation_results": [
+      {
+        "document_id": "doc_001",
+        "schema_id": "schema_001",
+        "valid": false,
+        "errors": [
+          {
+            "path": "$.user.email",
+            "message": "Invalid email format",
+            "constraint": "format",
+            "expected": "email",
+            "actual": "invalid-email"
+          }
+        ]
+      }
+    ],
+    "summary": {
+      "total_documents": 10,
+      "valid_documents": 3,
+      "invalid_documents": 7,
+      "total_errors": 19,
+      "errors_by_constraint": { "type": 5, "format": 4, ... }
+    }
+  }
+
+  ### CONSTRAINTS
+  - Use ONLY Python standard libraries (json, re, math).
+  - Use recursion to handle nested objects and arrays.
+  - Ensure the `path` follows JSONPath-like syntax (e.g., `$.outer.inner[0]`).
+
+metadata:
+  difficulty: hard
+  category: data_validation
+  required_tools:
+    - bash
+    - python
+  tags:
+    - json
+    - schema
+    - validation
+    - recursion
+  time_limit: 600
+  memory_limit: 512
+  max_agent_timeout_sec: 400
+  expert_time_estimate_min: 25
+  junior_time_estimate_min: 50
